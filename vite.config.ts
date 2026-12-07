@@ -97,6 +97,9 @@ function productionObfuscatorPlugin(): Plugin {
     generateBundle(_, bundle) {
       for (const item of Object.values(bundle)) {
         if (item.type === 'chunk' && item.fileName.endsWith('.js')) {
+          if (item.name === 'react-vendor' || item.name === 'vendor') {
+            continue;
+          }
           const result = JavaScriptObfuscator.obfuscate(item.code, {
             compact: true,
             identifierNamesGenerator: 'hexadecimal',
@@ -132,6 +135,21 @@ export default defineConfig({
   build: {
     sourcemap: false,
     minify: 'esbuild',
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+            return 'react-vendor';
+          }
+          if (/[\\/]node_modules[\\/]/.test(id)) {
+            return 'vendor';
+          }
+          if (/[\\/]src[\\/]data[\\/]tracklists/.test(id)) {
+            return 'tracklists';
+          }
+        },
+      },
+    },
   },
   server: {
     port: 5173,
