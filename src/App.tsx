@@ -158,7 +158,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-[#09090b] text-white">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[var(--surface-base)] text-white">
       {/* Upper Shell: Sidebar + Main Scrollable View */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar
@@ -175,9 +175,9 @@ export default function App() {
 
         {/* Main Content Surface (Edge-to-edge on mobile, rounded Spotify panel on md+) */}
         <main className="flex min-w-0 flex-1 flex-col p-0 md:p-2 lg:pl-0">
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none md:rounded-xl bg-[#121216] md:ring-1 md:ring-white/[0.06]">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none md:rounded-xl bg-[var(--surface-panel)] md:ring-1 md:ring-white/[0.06]">
             {/* Sticky Top Bar */}
-            <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#121216]/90 px-3 py-2.5 backdrop-blur-xl sm:px-6 md:py-3">
+            <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[var(--surface-panel)]/90 px-3 py-2.5 backdrop-blur-md sm:px-6 md:py-3">
               {/* Compact Mobile Header (< md) */}
               <div className="flex items-center justify-between gap-2 md:hidden">
                 <div className="flex items-center gap-2">
@@ -367,7 +367,6 @@ export default function App() {
                       isFavorite={player.session.favorites.includes(
                         currentStation.id
                       )}
-                      isFirstVisit={player.isFirstVisit}
                       lang={lang}
                       onTogglePlay={player.togglePlay}
                       onToggleFavorite={() =>

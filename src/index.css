@@ -3,14 +3,25 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --surface-base: #09090b;
+    --surface-panel: #121216;
+    --surface-card: #18181d;
+    --surface-hover: #222229;
+    --accent-primary: #1ed760;
+    --accent-vice: #ff5fa2;
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #09090b;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--surface-base);
     color: #fafafa;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: 2px;
   }
 }
 
@@ -24,7 +35,7 @@
 }
 
 .font-display {
-  font-family: 'Oswald', 'Inter', sans-serif;
+  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
 }
 
 /* Custom sleek dark scrollbar */

@@ -61,7 +61,7 @@ export function DialView({
       onTouchEnd={handleTouchEnd}
       className="relative overflow-hidden rounded-2xl px-3 py-6 sm:px-8 sm:py-14 ring-1 ring-white/10 transition-all duration-700 touch-pan-y select-none"
       style={{
-        background: `radial-gradient(circle at 50% 35%, ${currentStation.accentColor}40 0%, #121218 55%, #0a0a0d 100%)`,
+        background: `radial-gradient(circle at 50% 28%, ${currentStation.accentColor}2e 0%, var(--surface-panel) 62%)`,
       }}
     >
       {/* Top Leonida Header Strip */}
@@ -132,7 +132,7 @@ export function DialView({
               tabIndex={absDelta <= 2 ? 0 : -1}
               aria-hidden={absDelta > 2}
               aria-label={station.name}
-              className={`group absolute w-40 sm:w-48 md:w-52 focus:outline-none ${opacityClass}`}
+              className={`group absolute w-40 sm:w-48 md:w-52 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${opacityClass}`}
             >
               <div
                 className={`rounded-2xl p-1 transition-all duration-300 ${
@@ -194,7 +194,7 @@ export function DialView({
         <div className="inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-zinc-200 ring-1 ring-white/10">
           <span
             className={`h-2 w-2 rounded-full ${
-              isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-rose-500'
+              isPlaying ? 'bg-[#1ed760]' : 'bg-zinc-500'
             }`}
           />
           {currentStation.frequency} · {t.live}

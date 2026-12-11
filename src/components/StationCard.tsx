@@ -38,8 +38,8 @@ export function StationCard({
       }}
       className={`group relative flex cursor-pointer flex-col rounded-xl p-2.5 sm:p-3.5 transition-all duration-200 active:scale-[0.98] touch-manipulation ${
         isActive
-          ? 'bg-[#202028] ring-1 ring-[#1ed760]/45 shadow-xl shadow-black/40'
-          : 'bg-[#16161b] hover:bg-[#202028] ring-1 ring-white/[0.04] hover:ring-white/10'
+          ? 'bg-[var(--surface-hover)] ring-1 ring-[#1ed760]/45 shadow-xl shadow-black/40'
+          : 'bg-[var(--surface-card)] hover:bg-[var(--surface-hover)] ring-1 ring-white/[0.04] hover:ring-white/10'
       }`}
     >
       {/* Square Cover + Floating Spotify Play Button */}
@@ -48,10 +48,10 @@ export function StationCard({
 
         {/* Live indicator pill when active */}
         {isActive && (
-          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+          <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-black/80 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white">
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-zinc-400'
+                isPlaying ? 'bg-[#1ed760]' : 'bg-zinc-500'
               }`}
             />
             {isPlaying ? t.grid.playingBadge : t.grid.tunedBadge}
@@ -64,7 +64,7 @@ export function StationCard({
             e.stopPropagation();
             onToggleFavorite();
           }}
-          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20 items-center justify-center rounded-full bg-black/55 backdrop-blur-md transition-all h-7 w-7 sm:h-8 sm:w-8 ${
+          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20 items-center justify-center rounded-full bg-black/70 transition-all h-7 w-7 sm:h-8 sm:w-8 ${
             isFavorite
               ? 'flex opacity-100 text-[#1ed760]'
               : 'hidden sm:flex opacity-0 group-hover:opacity-100 text-white/80 hover:text-white'

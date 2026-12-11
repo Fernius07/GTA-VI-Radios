@@ -38,9 +38,9 @@ export function Sidebar({
   ];
 
   const content = (
-    <aside className="flex h-full w-72 flex-col gap-2 bg-[#09090b] p-2 select-none">
+    <aside className="flex h-full w-72 flex-col gap-2 bg-[var(--surface-base)] p-2 select-none">
       {/* Brand + Main Navigation Card */}
-      <div className="rounded-xl bg-[#121216] p-4 ring-1 ring-white/[0.06]">
+      <div className="rounded-xl bg-[var(--surface-panel)] p-4 ring-1 ring-white/[0.06]">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
             <img
@@ -100,7 +100,7 @@ export function Sidebar({
       </div>
 
       {/* Stations Library List (Spotify Left Library style) */}
-      <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-[#121216] ring-1 ring-white/[0.06]">
+      <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-[var(--surface-panel)] ring-1 ring-white/[0.06]">
         <div className="flex items-center justify-between px-4 pt-4 pb-2.5">
           <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
             {t.stationsTitle}

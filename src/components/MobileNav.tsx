@@ -25,7 +25,7 @@ export function MobileNav({
 
   return (
     <nav
-      className="z-30 shrink-0 border-t border-white/[0.08] bg-[#09090b]/95 px-4 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden"
+      className="z-30 shrink-0 border-t border-white/[0.08] bg-[var(--surface-base)] px-4 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] md:hidden"
       aria-label={t.mobileNavLabel}
     >
       <div className="mx-auto grid max-w-md grid-cols-3">

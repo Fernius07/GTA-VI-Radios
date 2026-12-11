@@ -4,9 +4,7 @@ import {
   Music2,
   Pause,
   Play,
-  Radio,
   Shuffle,
-  Sparkles,
 } from 'lucide-react';
 import type { RadioStation } from '../data/stations';
 import type { CurrentTrackInfo } from '../lib/radioEngine';
@@ -20,7 +18,6 @@ interface HeroBannerProps {
   isPlaying: boolean;
   isBuffering: boolean;
   isFavorite: boolean;
-  isFirstVisit: boolean;
   lang: Language;
   onTogglePlay: () => void;
   onToggleFavorite: () => void;
@@ -33,28 +30,22 @@ export function HeroBanner({
   isPlaying,
   isBuffering,
   isFavorite,
-  isFirstVisit,
   lang,
   onTogglePlay,
   onToggleFavorite,
   onRandomStation,
 }: HeroBannerProps) {
   const t = UI_TEXT[lang].hero;
+  const tp = UI_TEXT[lang].player;
   const genreLabel = GENRE_LABELS[lang][station.category];
 
   return (
     <section
       className="relative overflow-hidden rounded-2xl p-4 md:p-8 ring-1 ring-white/[0.08] transition-all duration-700"
       style={{
-        background: `linear-gradient(155deg, ${station.accentColor}44 0%, #16161c 52%, #111115 100%)`,
+        background: `linear-gradient(180deg, ${station.accentColor}36 0%, var(--surface-panel) 100%)`,
       }}
     >
-      {/* Subtle radial aura */}
-      <div
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full opacity-25 blur-3xl transition-colors duration-700"
-        style={{ backgroundColor: station.accentColor }}
-      />
-
       {/* Compact Spotify-Mobile "Now Tuned" Card (< md) */}
       <div className="relative z-10 flex flex-col gap-3.5 md:hidden">
         <div className="flex items-center gap-3.5">
@@ -64,17 +55,17 @@ export function HeroBanner({
             className="shrink-0 shadow-xl shadow-black/50"
           />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ring-1 ring-white/10">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-rose-500'
-                  }`}
-                />
-                {t.live} · {station.frequency}
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-300">
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  isPlaying ? 'bg-[#1ed760]' : 'bg-zinc-500'
+                }`}
+              />
+              <span className="truncate">
+                {isPlaying ? t.live : tp.paused} · {station.frequency}
               </span>
             </div>
-            <h1 className="mt-1.5 truncate text-xl font-black tracking-tight text-white">
+            <h1 className="mt-1 truncate text-xl font-black tracking-tight text-white">
               {station.name}
             </h1>
             <p className="mt-0.5 line-clamp-1 text-xs font-medium text-zinc-200">
@@ -93,7 +84,7 @@ export function HeroBanner({
         </p>
 
         {currentTrack && (
-          <div className="flex items-center gap-2.5 rounded-xl bg-black/35 px-3 py-2 ring-1 ring-white/10 backdrop-blur-md">
+          <div className="flex items-center gap-2.5 rounded-xl bg-black/30 px-3 py-2 ring-1 ring-white/[0.08]">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1ed760]/15 text-[#1ed760]">
               <Music2 className="h-3.5 w-3.5" />
             </div>
@@ -116,16 +107,9 @@ export function HeroBanner({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {station.styles.slice(0, 3).map((style) => (
-            <span
-              key={style}
-              className="rounded-md bg-white/[0.08] px-2 py-0.5 text-[11px] font-medium text-zinc-200"
-            >
-              {style}
-            </span>
-          ))}
-        </div>
+        <p className="truncate text-xs font-semibold tracking-wide text-zinc-400">
+          {station.styles.slice(0, 3).join(' · ')}
+        </p>
 
         <div className="flex items-center gap-2 pt-0.5">
           <button
@@ -176,28 +160,18 @@ export function HeroBanner({
 
         {/* Info & Actions */}
         <div className="flex min-w-0 flex-1 flex-col text-left">
-          <div className="flex flex-wrap items-center justify-start gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white ring-1 ring-white/10">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-rose-500'
-                }`}
-              />
-              {t.live} · {station.frequency}
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-300">
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                isPlaying ? 'bg-[#1ed760]' : 'bg-zinc-500'
+              }`}
+            />
+            <span>
+              {isPlaying ? t.live : tp.paused} · {station.frequency} · {genreLabel}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-3 py-1 text-[11px] font-semibold text-zinc-200">
-              <Radio className="h-3 w-3 text-zinc-300" />
-              {genreLabel}
-            </span>
-            {isFirstVisit && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#ff4d94]/20 px-2.5 py-1 text-[11px] font-semibold text-pink-200 ring-1 ring-pink-400/25">
-                <Sparkles className="h-3 w-3" />
-                {t.initialRandom}
-              </span>
-            )}
           </div>
 
-          <h1 className="mt-2.5 text-4xl font-black tracking-tight text-white lg:text-5xl">
+          <h1 className="mt-2 text-4xl font-black tracking-tight text-white lg:text-5xl">
             {station.name}
           </h1>
 
@@ -216,7 +190,7 @@ export function HeroBanner({
           </p>
 
           {currentTrack && (
-            <div className="mt-3 inline-flex max-w-full sm:max-w-xl items-center gap-3 self-start rounded-xl bg-black/35 px-3.5 py-2 ring-1 ring-white/10 backdrop-blur-md">
+            <div className="mt-3 inline-flex max-w-full sm:max-w-xl items-center gap-3 self-start rounded-xl bg-black/30 px-3.5 py-2 ring-1 ring-white/[0.08]">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1ed760]/15 text-[#1ed760]">
                 <Music2 className="h-4 w-4" />
               </div>
@@ -239,17 +213,9 @@ export function HeroBanner({
             </div>
           )}
 
-          {/* Style pills */}
-          <div className="mt-3 flex flex-wrap items-center justify-start gap-2">
-            {station.styles.map((style) => (
-              <span
-                key={style}
-                className="rounded-md bg-white/[0.08] px-2.5 py-1 text-xs font-medium text-zinc-200"
-              >
-                {style}
-              </span>
-            ))}
-          </div>
+          <p className="mt-3 text-xs font-semibold tracking-wide text-zinc-400">
+            {station.styles.join(' · ')}
+          </p>
 
           {/* Primary Spotify-style Action Row */}
           <div className="mt-4 flex flex-wrap items-center justify-start gap-3">

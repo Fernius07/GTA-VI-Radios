@@ -66,9 +66,9 @@ export function PlayerBar({
     <footer className="z-30 shrink-0">
       {/* Mobile Mini-Player (< md) */}
       <div
-        className="relative overflow-hidden border-t border-white/[0.08] px-3 py-2 backdrop-blur-xl md:hidden"
+        className="relative overflow-hidden border-t border-white/[0.08] px-3 py-2 md:hidden"
         style={{
-          background: `linear-gradient(90deg, ${station.accentColor}28 0%, rgba(16,16,20,0.97) 55%, rgba(11,11,14,0.98) 100%)`,
+          background: `linear-gradient(90deg, ${station.accentColor}1c 0%, var(--surface-base) 55%)`,
         }}
       >
         <div className="flex items-center justify-between gap-2.5">
@@ -139,21 +139,18 @@ export function PlayerBar({
           </div>
         </div>
 
-        {/* Thin 2px glowing live accent bar along bottom edge */}
+        {/* Thin 2px live accent bar along bottom edge */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/[0.06]">
           <div
-            className={`h-full w-full transition-opacity duration-300 ${
+            className={`h-full w-full bg-[#1ed760] transition-opacity duration-300 ${
               isPlaying ? 'opacity-100' : 'opacity-0'
             }`}
-            style={{
-              background: `linear-gradient(90deg, ${station.accentColor}, #1ed760)`,
-            }}
           />
         </div>
       </div>
 
       {/* Full Desktop Player (>= md) */}
-      <div className="hidden md:block border-t border-white/[0.08] bg-[#0b0b0e]/95 px-5 py-2.5 backdrop-blur-xl">
+      <div className="hidden md:block border-t border-white/[0.08] bg-[var(--surface-base)] px-5 py-2.5">
         <div className="mx-auto grid max-w-[1800px] grid-cols-[minmax(220px,1fr)_minmax(300px,1.5fr)_minmax(200px,1fr)] items-center gap-3">
           {/* Left: Active Station Identity */}
           <div className="flex items-center gap-3 min-w-0">
@@ -174,7 +171,7 @@ export function PlayerBar({
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-zinc-300">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-rose-500'
+                      isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-zinc-500'
                     }`}
                   />
                   {t.liveBadge}
@@ -270,10 +267,8 @@ export function PlayerBar({
               </span>
               <div className="relative h-1 flex-1 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className={`h-full w-full rounded-full transition-opacity duration-300 ${
-                    isPlaying
-                      ? 'bg-gradient-to-r from-[#1ed760]/40 via-[#1ed760] to-[#1ed760]/40 opacity-100'
-                      : 'bg-white/25 opacity-40'
+                  className={`h-full w-full rounded-full transition-colors duration-300 ${
+                    isPlaying ? 'bg-[#1ed760]' : 'bg-white/15'
                   }`}
                 />
               </div>

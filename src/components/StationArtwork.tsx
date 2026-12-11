@@ -29,17 +29,6 @@ export function StationArtwork({
       className={`relative flex items-center justify-center select-none overflow-hidden shadow-lg ring-1 ring-white/10 ${SIZE_CLASSES[size]} ${paddingOverride} ${className}`}
       style={{ background: station.cardBg }}
     >
-      {/* Subtle glossy diagonal highlight */}
-      {!station.fullBleed && (
-        <div
-          className="pointer-events-none absolute inset-0 opacity-30"
-          style={{
-            background:
-              'radial-gradient(circle at 22% 18%, rgba(255,255,255,0.45), transparent 58%)',
-          }}
-        />
-      )}
-
       <img
         src={station.cover}
         alt={station.name}
