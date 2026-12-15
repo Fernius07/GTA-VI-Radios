@@ -2,7 +2,7 @@
 
 Web radio simulator streaming 25 continuous stations from Leonida and Vice City, backed by a client-side live broadcast clock and HTTP byte-range MP3 delivery.
 
-[Live App](https://gta-vi-radios.vercel.app) · [Wiki](https://github.com/Fernius07/GTA-VI-Radios/wiki) · [Architecture](#architecture) · [Local Setup](#local-setup)
+[Live App](https://gta-vi-radios.vercel.app) · [Wiki](https://github.com/Fernius07/GTA-VI-Radios/wiki) · [Architecture](#architecture)
 
 [![CI](https://github.com/Fernius07/GTA-VI-Radios/actions/workflows/ci.yml/badge.svg)](https://github.com/Fernius07/GTA-VI-Radios/actions/workflows/ci.yml)
 
@@ -89,37 +89,12 @@ vite.config.ts            HTTP Range local plugin, chunking, obfuscator
 vercel.json               Security headers and SPA rewrites
 ```
 
-## Local Setup
-
-Requirements: Node.js 22+ and npm.
-
-```bash
-npm install
-npm run dev
-```
-
-Audio MP3 files are omitted from Git. For local playback:
-1. Create a `local-audio/` folder at the repository root.
-2. Add each station MP3 named after its `audioFile` slug (for example `local-audio/flash-fm.mp3`).
-3. Leave `VITE_AUDIO_BASE_URL` unset in local `.env` so `getAudioUrl()` resolves to `/audio/<slug>.mp3` via `localAudioPlugin`.
-
-In production, deploy the MP3 files to Cloudflare R2 (or any S3-compatible host supporting `Range` requests and CORS) and set `VITE_AUDIO_BASE_URL` without a trailing slash (see `.env.example`).
-
-### Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start Vite development server on port 5173 |
-| `npm run typecheck` | Run TypeScript type checking (`tsc -b`) |
-| `npm run build` | Type-check and build production bundle to `dist/` |
-| `npm run preview` | Preview `dist/` with local `/audio/` Range support |
-
 ## Documentation
 
 | Page | Topics |
 |---|---|
 | [Home](https://github.com/Fernius07/GTA-VI-Radios/wiki/Home) | Overview and architecture map |
-| [Getting Started](https://github.com/Fernius07/GTA-VI-Radios/wiki/Getting-Started) | Scripts, TypeScript settings, and audio setup |
+| [Project Configuration](https://github.com/Fernius07/GTA-VI-Radios/wiki/Project-Configuration) | Dependencies, TypeScript settings, and audio delivery |
 | [Radio Engine](https://github.com/Fernius07/GTA-VI-Radios/wiki/Radio-Engine) | Session persistence, modulo timing, and track lookup |
 | [useRadioPlayer Controller](https://github.com/Fernius07/GTA-VI-Radios/wiki/useRadioPlayer-Controller) | Audio lifecycle, Media Session canvas, and FM static |
 | [Dial View](https://github.com/Fernius07/GTA-VI-Radios/wiki/Dial-View) | Shortest-arc wheel geometry, CSS variables, and swipe |
