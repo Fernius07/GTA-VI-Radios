@@ -2,9 +2,12 @@
   "name": "gta6-radio",
   "private": true,
   "version": "1.0.0",
+  "description": "Web radio player with 25 continuously synced GTA VI stations, GTA Dial tuner, and HTTP Range audio streaming.",
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },
