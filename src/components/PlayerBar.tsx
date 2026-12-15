@@ -145,8 +145,8 @@ export function PlayerBar({
       </div>
 
       {/* Full Desktop Player (>= md) */}
-      <div className="hidden md:block border-t border-[var(--border-hairline)] bg-[var(--surface-base)] px-4 py-3">
-        <div className="mx-auto grid max-w-[1800px] grid-cols-[minmax(220px,1fr)_minmax(300px,1.5fr)_minmax(200px,1fr)] items-center gap-3">
+      <div className="hidden md:block border-t border-[var(--border-hairline)] bg-[var(--surface-base)] px-6 py-3">
+        <div className="grid w-full grid-cols-[minmax(0,1fr)_minmax(280px,448px)_minmax(0,1fr)] items-center gap-4">
           {/* Left: Active Station Identity */}
           <div className="flex items-center gap-3 min-w-0">
             <StationArtwork
@@ -155,41 +155,43 @@ export function PlayerBar({
               isPlaying={isPlaying}
               className="shrink-0"
             />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <MarqueeText
+                    watchKey={`${station.id}-${currentTrack?.track.title ?? ''}-d1`}
+                    className="text-sm font-semibold text-[#ededed]"
+                  >
+                    {currentTrack ? currentTrack.track.title : station.name}
+                  </MarqueeText>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2 py-0.5 text-[12px] font-medium text-[#a1a1a6]">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-[#85858b]'
+                      }`}
+                    />
+                    {t.liveBadge}
+                  </span>
+                </div>
                 <MarqueeText
-                  watchKey={`${station.id}-${currentTrack?.track.title ?? ''}-d1`}
-                  className="text-sm font-semibold text-[#ededed]"
+                  watchKey={`${station.id}-${currentTrack?.track.artist ?? ''}-${lang}-d2`}
+                  className="text-[12px] text-[#85858b]"
                 >
-                  {currentTrack ? currentTrack.track.title : station.name}
+                  {currentTrack
+                    ? `${currentTrack.track.artist ? `${currentTrack.track.artist} · ` : ''}${station.name} · ${station.frequency}`
+                    : `${station.frequency} · ${station.styles.slice(0, 2).join(' · ')}`}
                 </MarqueeText>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2 py-0.5 text-[12px] font-medium text-[#a1a1a6]">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-[#85858b]'
-                    }`}
-                  />
-                  {t.liveBadge}
-                </span>
               </div>
-              <MarqueeText
-                watchKey={`${station.id}-${currentTrack?.track.artist ?? ''}-${lang}-d2`}
-                className="text-[12px] text-[#85858b]"
+              <button
+                onClick={onToggleFavorite}
+                className={`shrink-0 rounded-lg p-1.5 transition-colors duration-150 ${
+                  isFavorite ? 'text-[#1ed760]' : 'text-[#85858b] hover:text-[#ededed]'
+                }`}
+                aria-label={isFavorite ? th.removeFavorite : th.addFavorite}
               >
-                {currentTrack
-                  ? `${currentTrack.track.artist ? `${currentTrack.track.artist} · ` : ''}${station.name} · ${station.frequency}`
-                  : `${station.frequency} · ${station.styles.slice(0, 2).join(' · ')}`}
-              </MarqueeText>
+                <Heart className={`h-4 w-4 ${isFavorite ? 'fill-[#1ed760]' : ''}`} />
+              </button>
             </div>
-            <button
-              onClick={onToggleFavorite}
-              className={`rounded-lg p-2 transition-colors duration-150 ${
-                isFavorite ? 'text-[#1ed760]' : 'text-[#85858b] hover:text-[#ededed]'
-              }`}
-              aria-label={isFavorite ? th.removeFavorite : th.addFavorite}
-            >
-              <Heart className={`h-4 w-4 ${isFavorite ? 'fill-[#1ed760]' : ''}`} />
-            </button>
           </div>
 
           {/* Center: Controls + Live Broadcast Signal Status */}
@@ -291,7 +293,7 @@ export function PlayerBar({
                 step={0.01}
                 value={displayVol}
                 onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
-                className="spotify-slider h-1 flex-1 rounded-full"
+                className="spotify-slider h-1 min-w-0 flex-1 rounded-full"
                 style={{
                   background: `linear-gradient(to right, #1ed760 0%, #1ed760 ${displayVol * 100}%, rgba(255,255,255,0.18) ${displayVol * 100}%, rgba(255,255,255,0.18) 100%)`,
                 }}
