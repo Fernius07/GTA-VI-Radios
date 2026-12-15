@@ -50,6 +50,19 @@ export default function App() {
     [player.currentStation, lang]
   );
 
+  const localizedStations = useMemo(
+    () => STATIONS.map((base) => localizeStation(base, lang)),
+    [lang]
+  );
+
+  const {
+    togglePlay,
+    nextStation,
+    prevStation,
+    toggleMute,
+    tuneRandomStation,
+  } = player;
+
   // Global keyboard shortcuts (Space, Left/Right arrows, M, R)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -65,53 +78,49 @@ export default function App() {
 
       if (e.code === 'Space') {
         e.preventDefault();
-        player.togglePlay();
+        togglePlay();
       } else if (e.code === 'ArrowRight') {
         e.preventDefault();
-        player.nextStation();
+        nextStation();
       } else if (e.code === 'ArrowLeft') {
         e.preventDefault();
-        player.prevStation();
+        prevStation();
       } else if (e.key.toLowerCase() === 'm') {
-        player.toggleMute();
+        toggleMute();
       } else if (e.key.toLowerCase() === 'r') {
-        player.tuneRandomStation();
+        tuneRandomStation();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [player]);
+  }, [togglePlay, nextStation, prevStation, toggleMute, tuneRandomStation]);
 
   const filteredStations = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return STATIONS.map((base) => ({
-      base,
-      localized: localizeStation(base, lang),
-    }))
-      .filter(({ base, localized }) => {
-        if (activeTab === 'favorites' && !player.session.favorites.includes(base.id)) {
-          return false;
-        }
-        if (selectedGenre !== 'Todas' && base.category !== selectedGenre) {
-          return false;
-        }
-        if (!q) return true;
-        const genreDisplay = GENRE_LABELS[lang][base.category].toLowerCase();
-        return (
-          localized.name.toLowerCase().includes(q) ||
-          localized.description.toLowerCase().includes(q) ||
-          localized.tagline.toLowerCase().includes(q) ||
-          (localized.hosts?.toLowerCase().includes(q) ?? false) ||
-          genreDisplay.includes(q) ||
-          base.category.toLowerCase().includes(q) ||
-          base.frequency.toLowerCase().includes(q) ||
-          localized.styles.some((s) => s.toLowerCase().includes(q)) ||
-          base.styles.some((s) => s.toLowerCase().includes(q))
-        );
-      })
-      .map(({ localized }) => localized);
-  }, [activeTab, selectedGenre, searchQuery, player.session.favorites, lang]);
+    return localizedStations.filter((localized, idx) => {
+      const base = STATIONS[idx];
+      if (activeTab === 'favorites' && !player.session.favorites.includes(base.id)) {
+        return false;
+      }
+      if (selectedGenre !== 'Todas' && base.category !== selectedGenre) {
+        return false;
+      }
+      if (!q) return true;
+      const genreDisplay = GENRE_LABELS[lang][base.category].toLowerCase();
+      return (
+        localized.name.toLowerCase().includes(q) ||
+        localized.description.toLowerCase().includes(q) ||
+        localized.tagline.toLowerCase().includes(q) ||
+        (localized.hosts?.toLowerCase().includes(q) ?? false) ||
+        genreDisplay.includes(q) ||
+        base.category.toLowerCase().includes(q) ||
+        base.frequency.toLowerCase().includes(q) ||
+        localized.styles.some((s) => s.toLowerCase().includes(q)) ||
+        base.styles.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+  }, [activeTab, selectedGenre, searchQuery, player.session.favorites, lang, localizedStations]);
 
   const handleCardSelect = (stationId: string) => {
     if (stationId === player.currentStation.id) {
@@ -128,16 +137,16 @@ export default function App() {
 
   const languageSwitcher = (
     <div
-      className="inline-flex rounded-full bg-white/[0.06] p-0.5 ring-1 ring-white/[0.08]"
+      className="inline-flex rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] p-0.5"
       role="group"
       aria-label={t.header.languageSwitch}
     >
       <button
         onClick={() => setLang('es')}
-        className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide transition touch-manipulation ${
+        className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors duration-150 touch-manipulation ${
           lang === 'es'
-            ? 'bg-white text-black shadow-xs'
-            : 'text-zinc-300 hover:text-white'
+            ? 'bg-[#ededed] text-black'
+            : 'text-[#a1a1a6] hover:text-[#ededed]'
         }`}
         aria-pressed={lang === 'es'}
       >
@@ -145,10 +154,10 @@ export default function App() {
       </button>
       <button
         onClick={() => setLang('en')}
-        className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide transition touch-manipulation ${
+        className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors duration-150 touch-manipulation ${
           lang === 'en'
-            ? 'bg-white text-black shadow-xs'
-            : 'text-zinc-300 hover:text-white'
+            ? 'bg-[#ededed] text-black'
+            : 'text-[#a1a1a6] hover:text-[#ededed]'
         }`}
         aria-pressed={lang === 'en'}
       >
@@ -158,12 +167,13 @@ export default function App() {
   );
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-[var(--surface-base)] text-white">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[var(--surface-base)] text-[#ededed]">
       {/* Upper Shell: Sidebar + Main Scrollable View */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar
           activeTab={activeTab}
           lang={lang}
+          stations={localizedStations}
           onChangeTab={handleTabChange}
           currentStation={currentStation}
           isPlaying={player.isPlaying}
@@ -173,26 +183,26 @@ export default function App() {
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
-        {/* Main Content Surface (Edge-to-edge on mobile, rounded Spotify panel on md+) */}
+        {/* Main Content Surface */}
         <main className="flex min-w-0 flex-1 flex-col p-0 md:p-2 lg:pl-0">
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none md:rounded-xl bg-[var(--surface-panel)] md:ring-1 md:ring-white/[0.06]">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none md:rounded-xl bg-[var(--surface-panel)] md:border md:border-[var(--border-hairline)]">
             {/* Sticky Top Bar */}
-            <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[var(--surface-panel)]/90 px-3 py-2.5 backdrop-blur-md sm:px-6 md:py-3">
+            <header className="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--surface-panel)] px-4 py-3 sm:px-6">
               {/* Compact Mobile Header (< md) */}
               <div className="flex items-center justify-between gap-2 md:hidden">
                 <div className="flex items-center gap-2">
                   <img
                     src="/gta6-logo.webp"
                     alt="GTA VI"
-                    className="h-8 w-auto object-contain shrink-0 drop-shadow-[0_2px_6px_rgba(255,77,148,0.25)]"
+                    className="h-8 w-auto shrink-0 object-contain"
                     draggable={false}
                   />
-                  <span className="font-display text-base font-bold tracking-wider leading-none text-[#ff6ba8]">
-                    RADIO
+                  <span className="font-display text-base font-bold leading-none text-[#ededed]">
+                    Radio
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   {languageSwitcher}
 
                   <button
@@ -202,10 +212,10 @@ export default function App() {
                         return !prev;
                       });
                     }}
-                    className={`flex h-9 w-9 items-center justify-center rounded-full transition touch-manipulation ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors duration-150 touch-manipulation ${
                       mobileSearchOpen || searchQuery
-                        ? 'bg-white text-black'
-                        : 'bg-white/[0.07] text-zinc-200 active:bg-white/15'
+                        ? 'border-[#ededed] bg-[#ededed] text-black'
+                        : 'border-[var(--border-hairline)] bg-[var(--surface-card)] text-[#a1a1a6] active:bg-[var(--surface-hover)] active:text-[#ededed]'
                     }`}
                     aria-label={mobileSearchOpen ? t.header.searchClose : t.header.searchOpen}
                   >
@@ -218,7 +228,7 @@ export default function App() {
 
                   <button
                     onClick={player.resetSessionRandomly}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-zinc-200 transition active:bg-white/15 touch-manipulation"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[#a1a1a6] transition-colors duration-150 active:bg-[var(--surface-hover)] active:text-[#ededed] touch-manipulation"
                     title={t.header.newSessionTitle}
                     aria-label={t.header.newSessionAria}
                   >
@@ -229,8 +239,8 @@ export default function App() {
 
               {/* Expandable Mobile Search Input */}
               {mobileSearchOpen && (
-                <div className="relative mt-2.5 md:hidden">
-                  <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                <div className="relative mt-3 md:hidden">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#85858b]" />
                   <input
                     type="text"
                     autoFocus
@@ -240,12 +250,12 @@ export default function App() {
                       if (activeTab === 'dial') setActiveTab('home');
                     }}
                     placeholder={t.header.searchPlaceholder}
-                    className="w-full rounded-full bg-white/[0.09] py-2 pr-9 pl-10 text-sm text-white placeholder-zinc-400 outline-none ring-1 ring-white/15 focus:ring-white/30"
+                    className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] py-2 pr-9 pl-9 text-sm text-[#ededed] placeholder-[#85858b] outline-none transition-colors duration-150 focus:border-[var(--border-strong)] focus:bg-[var(--surface-hover)]"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400 hover:text-white"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 text-[#85858b] hover:text-[#ededed]"
                       aria-label={t.header.clearSearch}
                     >
                       <X className="h-4 w-4" />
@@ -259,7 +269,7 @@ export default function App() {
                 <div className="flex flex-1 items-center gap-3 min-w-[200px]">
                   <button
                     onClick={() => setMobileMenuOpen(true)}
-                    className="rounded-lg p-2 text-zinc-300 hover:bg-white/10 hover:text-white lg:hidden"
+                    className="rounded-lg p-2 text-[#a1a1a6] transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:text-[#ededed] lg:hidden"
                     aria-label={t.nav.openStations}
                   >
                     <Menu className="h-5 w-5" />
@@ -267,7 +277,7 @@ export default function App() {
 
                   {/* Search Input */}
                   <div className="relative flex-1 max-w-md">
-                    <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                    <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#85858b]" />
                     <input
                       type="text"
                       value={searchQuery}
@@ -276,12 +286,12 @@ export default function App() {
                         if (activeTab === 'dial') setActiveTab('home');
                       }}
                       placeholder={t.header.searchPlaceholder}
-                      className="w-full rounded-full bg-white/[0.07] py-2 pr-9 pl-10 text-sm text-white placeholder-zinc-400 outline-none ring-1 ring-transparent transition focus:bg-white/[0.11] focus:ring-white/20"
+                      className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] py-2 pr-9 pl-9 text-sm text-[#ededed] placeholder-[#85858b] outline-none transition-colors duration-150 focus:border-[var(--border-strong)] focus:bg-[var(--surface-hover)]"
                     />
                     {searchQuery && (
                       <button
                         onClick={() => setSearchQuery('')}
-                        className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400 hover:text-white"
+                        className="absolute top-1/2 right-3 -translate-y-1/2 text-[#85858b] hover:text-[#ededed]"
                         aria-label={t.header.clearSearch}
                       >
                         <X className="h-4 w-4" />
@@ -295,14 +305,14 @@ export default function App() {
                   {/* ES / EN Language Toggle right beside Explorar */}
                   {languageSwitcher}
 
-                  {/* Quick View Switcher (Spotify Grid vs GTA Dial) */}
-                  <div className="inline-flex rounded-full bg-white/[0.06] p-1 ring-1 ring-white/[0.06]">
+                  {/* Quick View Switcher (Explore Grid vs GTA Dial) */}
+                  <div className="inline-flex rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] p-0.5">
                     <button
                       onClick={() => setActiveTab('home')}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-[13px] font-medium transition-colors duration-150 ${
                         activeTab !== 'dial'
-                          ? 'bg-white text-black'
-                          : 'text-zinc-300 hover:text-white'
+                          ? 'bg-[#ededed] text-black'
+                          : 'text-[#a1a1a6] hover:text-[#ededed]'
                       }`}
                     >
                       <LayoutGrid className="h-3.5 w-3.5" />
@@ -310,10 +320,10 @@ export default function App() {
                     </button>
                     <button
                       onClick={() => setActiveTab('dial')}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-[13px] font-medium transition-colors duration-150 ${
                         activeTab === 'dial'
-                          ? 'bg-white text-black'
-                          : 'text-zinc-300 hover:text-white'
+                          ? 'bg-[#ededed] text-black'
+                          : 'text-[#a1a1a6] hover:text-[#ededed]'
                       }`}
                     >
                       <Disc3 className="h-3.5 w-3.5" />
@@ -324,7 +334,7 @@ export default function App() {
                   {/* Reset Session Button */}
                   <button
                     onClick={player.resetSessionRandomly}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-zinc-300 ring-1 ring-white/[0.08] transition hover:bg-white/[0.12] hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 text-[13px] font-medium text-[#a1a1a6] transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:text-[#ededed]"
                     title={t.header.newSessionTitle}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
@@ -335,7 +345,7 @@ export default function App() {
             </header>
 
             {/* Scrollable Inner Canvas */}
-            <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-6">
+            <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6 space-y-4 sm:space-y-6">
               {/* Audio Load Error Banner (if any) */}
               {player.audioError && (
                 <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
@@ -379,14 +389,14 @@ export default function App() {
                   {/* Genre Filter Pills */}
                   <div className="flex flex-col gap-3 sm:gap-4">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                      <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#ededed]">
                         {activeTab === 'favorites'
                           ? t.grid.favoritesTitle
                           : searchQuery
                             ? t.grid.resultsFor(searchQuery)
                             : t.grid.stationsHeading}
                       </h2>
-                      <span className="text-xs font-medium text-zinc-400">
+                      <span className="font-mono-meta text-[12px] text-[#85858b]">
                         {filteredStations.length}{' '}
                         {filteredStations.length === 1
                           ? t.grid.stationSingular
@@ -394,17 +404,17 @@ export default function App() {
                       </span>
                     </div>
 
-                    <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 md:mx-0 md:px-0 md:flex-wrap">
+                    <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap">
                       {GENRE_CATEGORIES.map((genre) => {
                         const active = selectedGenre === genre;
                         return (
                           <button
                             key={genre}
                             onClick={() => setSelectedGenre(genre)}
-                            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition touch-manipulation ${
+                            className={`shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 touch-manipulation ${
                               active
-                                ? 'bg-white text-black'
-                                : 'bg-white/[0.07] text-zinc-300 hover:bg-white/[0.13] hover:text-white'
+                                ? 'bg-[#ededed] text-black'
+                                : 'border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[#a1a1a6] hover:bg-[var(--surface-hover)] hover:text-[#ededed]'
                             }`}
                           >
                             {GENRE_LABELS[lang][genre]}
@@ -416,21 +426,21 @@ export default function App() {
 
                   {/* Stations Grid */}
                   {filteredStations.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-16 text-center">
-                      <Heart className="h-10 w-10 text-zinc-600 mb-3" />
-                      <p className="text-base font-bold text-zinc-200">
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-hairline)] bg-[var(--surface-card)] py-16 text-center">
+                      <Heart className="mb-3 h-10 w-10 text-[#85858b]" />
+                      <p className="text-base font-semibold text-[#ededed]">
                         {activeTab === 'favorites'
                           ? t.grid.noFavoritesTitle
                           : t.grid.noResultsTitle}
                       </p>
-                      <p className="mt-1 text-sm text-zinc-400">
+                      <p className="mt-1 text-sm text-[#a1a1a6]">
                         {activeTab === 'favorites'
                           ? t.grid.noFavoritesHint
                           : t.grid.noResultsHint}
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                    <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                       {filteredStations.map((station) => (
                         <StationCard
                           key={station.id}

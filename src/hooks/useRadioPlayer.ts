@@ -17,13 +17,9 @@ export interface RadioPlayerController {
   session: RadioSessionState;
   currentStation: RadioStation;
   currentTrack: CurrentTrackInfo | null;
-  isFirstVisit: boolean;
-  awaySeconds: number;
   isPlaying: boolean;
   isBuffering: boolean;
   audioError: string | null;
-  livePosition: number;
-  effectiveDuration: number;
   isMuted: boolean;
   selectStation: (stationId: string, autoPlay?: boolean) => void;
   togglePlay: () => void;
@@ -35,39 +31,28 @@ export interface RadioPlayerController {
   toggleMute: () => void;
   toggleFmStatic: () => void;
   resetSessionRandomly: () => void;
-  dismissAwayBanner: () => void;
-  showAwayBanner: boolean;
 }
 
 export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
-  const initial = useMemo(() => loadOrInitSession(), []);
-  const [session, setSession] = useState<RadioSessionState>(initial.state);
-  const [isFirstVisit, setIsFirstVisit] = useState<boolean>(initial.isFirstVisit);
-  const [awaySeconds, setAwaySeconds] = useState<number>(initial.awaySeconds);
-  const [showAwayBanner, setShowAwayBanner] = useState<boolean>(
-    !initial.isFirstVisit && initial.awaySeconds >= 5
-  );
+  const initialSession = useMemo(() => loadOrInitSession(), []);
+  const [session, setSession] = useState<RadioSessionState>(initialSession);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
-  const [actualDuration, setActualDuration] = useState<number | undefined>(undefined);
 
   const currentStation = useMemo(
     () => STATIONS.find((s) => s.id === session.currentStationId) ?? STATIONS[0],
     [session.currentStationId]
   );
 
-  const [livePosition, setLivePosition] = useState<number>(() =>
-    getLivePositionSeconds(currentStation, initial.state)
-  );
-
-  const effectiveDuration = actualDuration ?? currentStation.durationSeconds;
-
-  const currentTrack = useMemo(
-    () => getCurrentTrack(currentStation.id, livePosition, effectiveDuration),
-    [currentStation.id, livePosition, effectiveDuration]
+  const [currentTrack, setCurrentTrack] = useState<CurrentTrackInfo | null>(() =>
+    getCurrentTrack(
+      currentStation.id,
+      getLivePositionSeconds(currentStation, initialSession),
+      currentStation.durationSeconds
+    )
   );
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -77,10 +62,23 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
   const wantPlayRef = useRef<boolean>(false);
   const needsInitialSeekRef = useRef<boolean>(true);
   const loadedStationIdRef = useRef<string | null>(null);
+  const trackKeyRef = useRef<string>('');
 
   sessionRef.current = session;
   currentStationRef.current = currentStation;
   langRef.current = lang;
+
+  const syncCurrentTrack = useCallback(
+    (station: RadioStation, pos: number, dur: number) => {
+      const next = getCurrentTrack(station.id, pos, dur);
+      const nextKey = `${station.id}:${next ? `${next.index}:${next.track.start}` : 'none'}`;
+      if (trackKeyRef.current !== nextKey) {
+        trackKeyRef.current = nextKey;
+        setCurrentTrack(next);
+      }
+    },
+    []
+  );
 
   // Persist session changes to localStorage
   useEffect(() => {
@@ -118,14 +116,12 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
           ? audio.duration
           : station.durationSeconds;
 
-      setActualDuration(dur);
-
       if (needsInitialSeekRef.current) {
         const target = getLivePositionSeconds(station, st, dur);
         needsInitialSeekRef.current = false;
         try {
           audio.currentTime = target;
-          setLivePosition(target);
+          syncCurrentTrack(station, target, dur);
         } catch {
           // Will retry on canplay if seekable range wasn't ready
           needsInitialSeekRef.current = true;
@@ -208,9 +204,9 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
       audio.removeEventListener('error', onError);
       audio.src = '';
     };
-  }, []);
+  }, [syncCurrentTrack]);
 
-  // Keep live position ticker running every 500ms so the broadcast clock always advances smoothly
+  // Check once per second whether the broadcast clock crossed a track boundary
   useEffect(() => {
     const tick = () => {
       const audio = audioRef.current;
@@ -221,18 +217,17 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
           ? audio.duration
           : station.durationSeconds;
 
-      if (audio && !audio.paused && !audio.seeking) {
-        setLivePosition(audio.currentTime);
-      } else {
-        // Even while paused, the simulated live radio broadcast keeps advancing!
-        setLivePosition(getLivePositionSeconds(station, st, dur));
-      }
+      const pos =
+        audio && !audio.paused && !audio.seeking
+          ? audio.currentTime
+          : getLivePositionSeconds(station, st, dur);
+      syncCurrentTrack(station, pos, dur);
     };
 
     tick();
-    const id = window.setInterval(tick, 500);
+    const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [syncCurrentTrack]);
 
   // Sync volume & mute to audio element
   useEffect(() => {
@@ -252,13 +247,12 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
       }
 
       setAudioError(null);
-      setActualDuration(undefined);
       wantPlayRef.current = shouldPlay;
       needsInitialSeekRef.current = true;
       loadedStationIdRef.current = station.id;
 
       const approxPos = getLivePositionSeconds(station, sessionRef.current);
-      setLivePosition(approxPos);
+      syncCurrentTrack(station, approxPos, station.durationSeconds);
 
       if (shouldPlay) {
         setIsBuffering(true);
@@ -268,7 +262,7 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
       audio.src = getAudioUrl(station);
       audio.load();
     },
-    [isMuted]
+    [isMuted, syncCurrentTrack]
   );
 
   const selectStation = useCallback(
@@ -292,7 +286,7 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
           if (audio.readyState >= 1) {
             try {
               audio.currentTime = livePos;
-              setLivePosition(livePos);
+              syncCurrentTrack(target, livePos, dur);
             } catch {
               needsInitialSeekRef.current = true;
             }
@@ -319,7 +313,7 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
       }));
       loadStationInAudio(target, autoPlay, true);
     },
-    [isPlaying, loadStationInAudio]
+    [isPlaying, loadStationInAudio, syncCurrentTrack]
   );
 
   const togglePlay = useCallback(() => {
@@ -353,7 +347,7 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
     if (audio.readyState >= 1) {
       try {
         audio.currentTime = livePos;
-        setLivePosition(livePos);
+        syncCurrentTrack(station, livePos, dur);
         needsInitialSeekRef.current = false;
       } catch {
         needsInitialSeekRef.current = true;
@@ -373,7 +367,7 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
       setIsBuffering(true);
       audio.load();
     }
-  }, [isPlaying, loadStationInAudio]);
+  }, [isPlaying, loadStationInAudio, syncCurrentTrack]);
 
   const nextStation = useCallback(() => {
     const idx = STATIONS.findIndex((s) => s.id === currentStationRef.current.id);
@@ -433,21 +427,13 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
     });
     sessionRef.current = fresh;
     setSession(fresh);
-    setIsFirstVisit(true);
-    setAwaySeconds(0);
-    setShowAwayBanner(false);
     const newStation = STATIONS.find((s) => s.id === fresh.currentStationId) ?? STATIONS[0];
     loadStationInAudio(newStation, isPlaying, true);
   }, [isPlaying, loadStationInAudio]);
 
-  const dismissAwayBanner = useCallback(() => {
-    setShowAwayBanner(false);
-  }, []);
-
   const currentTrackTitle = currentTrack?.track.title ?? '';
   const currentTrackArtist = currentTrack?.track.artist ?? '';
   const currentTrackDuration = currentTrack?.trackDuration ?? 0;
-  const currentTrackElapsed = currentTrack?.trackElapsed ?? 0;
 
   // Keep browser tab title reflecting what is currently playing
   useEffect(() => {
@@ -510,10 +496,21 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
       } catch {
         if (currentTrackDuration > 0) {
           try {
+            const audio = audioRef.current;
+            const dur =
+              audio && Number.isFinite(audio.duration) && audio.duration > 0
+                ? audio.duration
+                : currentStation.durationSeconds;
+            const pos =
+              audio && !audio.paused && !audio.seeking
+                ? audio.currentTime
+                : getLivePositionSeconds(currentStation, sessionRef.current, dur);
+            const liveTrack = getCurrentTrack(currentStation.id, pos, dur);
+            const elapsed = liveTrack?.trackElapsed ?? 0;
             navigator.mediaSession.setPositionState({
               duration: currentTrackDuration,
               playbackRate: isPlaying ? 1 : 0,
-              position: Math.min(currentTrackDuration, currentTrackElapsed),
+              position: Math.min(currentTrackDuration, elapsed),
             });
           } catch {
             // Ignore unsupported browsers
@@ -556,13 +553,9 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
     session,
     currentStation,
     currentTrack,
-    isFirstVisit,
-    awaySeconds,
     isPlaying,
     isBuffering,
     audioError,
-    livePosition,
-    effectiveDuration,
     isMuted,
     selectStation,
     togglePlay,
@@ -574,7 +567,5 @@ export function useRadioPlayer(lang: Language = 'es'): RadioPlayerController {
     toggleMute,
     toggleFmStatic,
     resetSessionRandomly,
-    dismissAwayBanner,
-    showAwayBanner,
   };
 }

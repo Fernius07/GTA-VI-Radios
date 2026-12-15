@@ -59,21 +59,18 @@ export function DialView({
     <section
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative overflow-hidden rounded-2xl px-3 py-6 sm:px-8 sm:py-14 ring-1 ring-white/10 transition-all duration-700 touch-pan-y select-none"
-      style={{
-        background: `radial-gradient(circle at 50% 28%, ${currentStation.accentColor}2e 0%, var(--surface-panel) 62%)`,
-      }}
+      className="relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-4 py-4 sm:px-8 sm:py-8 touch-pan-y select-none"
     >
       {/* Top Leonida Header Strip */}
-      <div className="mb-6 sm:mb-10 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.22em] text-zinc-400">
+      <div className="mb-4 sm:mb-6 flex items-center justify-between text-[12px] font-medium text-[#85858b]">
         <span>{t.header}</span>
-        <span>
+        <span className="font-mono-meta text-[#a1a1a6]">
           {activeIdx + 1} / {n}
         </span>
       </div>
 
       {/* Smooth Sliding Horizontal Station Wheel inspired by GTA VI Radio */}
-      <div className="dial-stage relative mx-auto flex h-48 sm:h-56 md:h-60 w-full max-w-[860px] items-center justify-center overflow-hidden">
+      <div className="dial-stage relative mx-auto flex h-44 sm:h-52 md:h-56 w-full max-w-[860px] items-center justify-center overflow-hidden">
         {STATIONS.map((station, idx) => {
           let delta = idx - activeIdx;
           if (delta > n / 2) delta -= n;
@@ -119,7 +116,7 @@ export function DialView({
             transform: `translate3d(${translateX}, 0, 0) scale(${scale})`,
             zIndex,
             transition: isVisible
-              ? 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease'
+              ? 'transform 380ms var(--ease-out-ui), opacity 340ms var(--ease-out-ui)'
               : 'none',
             willChange: isVisible ? 'transform, opacity' : 'auto',
           };
@@ -132,20 +129,20 @@ export function DialView({
               tabIndex={absDelta <= 2 ? 0 : -1}
               aria-hidden={absDelta > 2}
               aria-label={station.name}
-              className={`group absolute w-40 sm:w-48 md:w-52 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${opacityClass}`}
+              className={`group absolute w-40 sm:w-48 md:w-52 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${opacityClass}`}
             >
               <div
-                className={`rounded-2xl p-1 transition-all duration-300 ${
+                className={`rounded-xl p-1 transition-[border-color,box-shadow] duration-200 ${
                   isCenter
-                    ? 'ring-2 ring-white shadow-2xl shadow-black/70'
-                    : 'ring-1 ring-white/10'
+                    ? 'ring-2 ring-white/90'
+                    : 'ring-1 ring-white/[0.08]'
                 }`}
               >
                 <StationArtwork station={station} size="md" />
               </div>
               {isCenter && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#0f0f10]/80 border border-[var(--border-hairline)] text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                     {isPlaying ? (
                       <Pause className="h-5 w-5 fill-white" />
                     ) : (
@@ -160,19 +157,19 @@ export function DialView({
       </div>
 
       {/* Arrow-only Dial Controls */}
-      <div className="mt-6 sm:mt-8 flex items-center justify-center gap-4">
+      <div className="mt-4 sm:mt-6 flex items-center justify-center gap-4">
         <button
           onClick={onPrev}
           aria-label={t.prevStation}
           title={t.prevStation}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/20 active:scale-95 touch-manipulation"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[#ededed] transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] touch-manipulation"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        <div className="h-1.5 w-28 sm:w-44 overflow-hidden rounded-full bg-white/15">
+        <div className="h-1 w-28 sm:w-44 overflow-hidden rounded-full bg-white/12">
           <div
-            className="h-full rounded-full bg-white transition-all duration-300"
+            className="h-full rounded-full bg-[#ededed] transition-[width] duration-300"
             style={{
               width: `${((activeIdx + 1) / n) * 100}%`,
             }}
@@ -183,47 +180,53 @@ export function DialView({
           onClick={onNext}
           aria-label={t.nextStation}
           title={t.nextStation}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/20 active:scale-95 touch-manipulation"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[#ededed] transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] touch-manipulation"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 
       {/* Center Station Details */}
-      <div className="mx-auto mt-5 sm:mt-7 max-w-xl text-center">
-        <div className="inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-zinc-200 ring-1 ring-white/10">
+      <div className="mx-auto mt-4 sm:mt-6 max-w-xl text-center">
+        <div className="inline-flex items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1 text-[12px] font-medium text-[#a1a1a6]">
           <span
             className={`h-2 w-2 rounded-full ${
-              isPlaying ? 'bg-[#1ed760]' : 'bg-zinc-500'
+              isPlaying ? 'bg-[#1ed760]' : 'bg-[#85858b]'
             }`}
           />
-          {currentStation.frequency} · {t.live}
+          <span className="font-mono-meta text-[#ededed]">{currentStation.frequency}</span>
+          <span>·</span>
+          <span>{t.live}</span>
         </div>
-        <h2 className="mt-2.5 sm:mt-3 font-display text-2xl sm:text-4xl font-bold uppercase tracking-wide text-white">
+        <h2 className="mt-3 font-display text-2xl sm:text-4xl font-bold text-[#ededed]">
           {currentStation.name}
         </h2>
-        <p className="mt-1 text-xs sm:text-sm font-semibold uppercase tracking-wider text-zinc-300">
+        <p className="mt-1 text-[13px] font-medium text-[#a1a1a6]">
           {currentStation.styles.join(' · ')}
         </p>
         {currentStation.hosts && (
-          <p className="mt-1 text-xs font-medium text-zinc-400">
+          <p className="mt-1 text-[12px] text-[#85858b]">
             {t.hostedBy} {currentStation.hosts}
           </p>
         )}
-        <p className="mt-2 sm:mt-3 line-clamp-3 sm:line-clamp-none text-xs sm:text-sm leading-relaxed text-zinc-400">
+        <p className="mt-2 sm:mt-3 line-clamp-3 sm:line-clamp-none text-[13px] sm:text-sm leading-relaxed text-[#a1a1a6]">
           {currentStation.description}
         </p>
 
         {currentTrack && (
-          <div className="mt-3.5 flex justify-center">
-            <div className="inline-flex max-w-full items-center gap-2 overflow-hidden rounded-full bg-black/45 px-3.5 py-1.5 text-xs font-semibold text-white ring-1 ring-white/10">
-              <Music2 className="h-3.5 w-3.5 shrink-0 text-[#1ed760]" />
+          <div className="mt-3 flex justify-center">
+            <div className="inline-flex max-w-full items-center gap-2 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 text-[13px] font-medium text-[#ededed]">
+              <Music2 className="h-4 w-4 shrink-0 text-[#1ed760]" />
               <div className="min-w-0 flex-1">
                 <MarqueeText
                   watchKey={`${currentTrack.track.title}-${currentTrack.track.artist}`}
                 >
                   {currentTrack.track.title}
-                  {currentTrack.track.artist ? ` — ${currentTrack.track.artist}` : ''}
+                  {currentTrack.track.artist ? (
+                    <span className="font-normal text-[#a1a1a6]">
+                      {' '}— {currentTrack.track.artist}
+                    </span>
+                  ) : null}
                 </MarqueeText>
               </div>
             </div>
@@ -232,7 +235,7 @@ export function DialView({
 
         <button
           onClick={onTogglePlay}
-          className="mt-4 sm:mt-6 inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-2.5 sm:py-3 text-sm font-bold text-black shadow-xl transition hover:scale-[1.03] hover:bg-zinc-100 touch-manipulation"
+          className="mt-4 sm:mt-5 inline-flex items-center gap-2 rounded-lg bg-[#ededed] px-6 py-2.5 sm:py-3 text-sm font-semibold text-black transition-colors duration-150 hover:bg-white touch-manipulation"
         >
           {isPlaying ? (
             <>

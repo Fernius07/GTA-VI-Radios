@@ -1,6 +1,5 @@
 import { Disc3, Heart, Home, X } from 'lucide-react';
-import { STATIONS, type RadioStation } from '../data/stations';
-import { localizeStation } from '../data/stationsEn';
+import type { RadioStation } from '../data/stations';
 import { UI_TEXT, type Language } from '../lib/i18n';
 import { StationArtwork } from './StationArtwork';
 
@@ -9,6 +8,7 @@ export type SidebarTab = 'home' | 'favorites' | 'dial';
 interface SidebarProps {
   activeTab: SidebarTab;
   lang: Language;
+  stations: RadioStation[];
   onChangeTab: (tab: SidebarTab) => void;
   currentStation: RadioStation;
   isPlaying: boolean;
@@ -21,6 +21,7 @@ interface SidebarProps {
 export function Sidebar({
   activeTab,
   lang,
+  stations,
   onChangeTab,
   currentStation,
   isPlaying,
@@ -40,27 +41,27 @@ export function Sidebar({
   const content = (
     <aside className="flex h-full w-72 flex-col gap-2 bg-[var(--surface-base)] p-2 select-none">
       {/* Brand + Main Navigation Card */}
-      <div className="rounded-xl bg-[var(--surface-panel)] p-4 ring-1 ring-white/[0.06]">
-        <div className="flex items-center justify-between mb-5">
+      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] p-4">
+        <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img
               src="/gta6-logo.webp"
               alt="GTA VI"
-              className="h-11 w-auto object-contain shrink-0 drop-shadow-[0_2px_8px_rgba(255,77,148,0.28)]"
+              className="h-10 w-auto shrink-0 object-contain"
               draggable={false}
             />
             <div>
-              <div className="font-display text-lg font-bold tracking-wider leading-none text-[#ff6ba8]">
-                RADIO
+              <div className="font-display text-base font-bold leading-none text-[#ededed]">
+                Radio
               </div>
-              <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
+              <p className="mt-1 text-[12px] text-[#85858b]">
                 The Sound of Leonida
               </p>
             </div>
           </div>
           <button
             onClick={onCloseMobile}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white lg:hidden"
+            className="rounded-lg p-1.5 text-[#a1a1a6] transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:text-[#ededed] lg:hidden"
             aria-label={t.closeMenu}
           >
             <X className="h-5 w-5" />
@@ -78,10 +79,10 @@ export function Sidebar({
                   onChangeTab(item.id);
                   onCloseMobile();
                 }}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                   active
-                    ? 'bg-white/10 text-white'
-                    : 'text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100'
+                    ? 'bg-[var(--surface-hover)] text-[#ededed]'
+                    : 'text-[#a1a1a6] hover:bg-white/[0.04] hover:text-[#ededed]'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -89,7 +90,7 @@ export function Sidebar({
                   {item.label}
                 </span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold text-zinc-200">
+                  <span className="font-mono-meta text-[12px] font-medium text-[#85858b]">
                     {item.badge}
                   </span>
                 )}
@@ -99,20 +100,19 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Stations Library List (Spotify Left Library style) */}
-      <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-[var(--surface-panel)] ring-1 ring-white/[0.06]">
-        <div className="flex items-center justify-between px-4 pt-4 pb-2.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+      {/* Stations Library List */}
+      <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-panel)]">
+        <div className="flex items-center justify-between px-4 pt-4 pb-2">
+          <span className="text-[12px] font-semibold text-[#85858b]">
             {t.stationsTitle}
           </span>
-          <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] font-semibold text-zinc-300">
-            {STATIONS.length}
+          <span className="font-mono-meta text-[12px] text-[#85858b]">
+            {stations.length}
           </span>
         </div>
 
         <div className="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5">
-          {STATIONS.map((rawStation) => {
-            const station = localizeStation(rawStation, lang);
+          {stations.map((station) => {
             const isActive = station.id === currentStation.id;
             const isFav = favorites.includes(station.id);
             return (
@@ -122,10 +122,10 @@ export function Sidebar({
                   onSelectStation(station.id);
                   onCloseMobile();
                 }}
-                className={`group flex w-full items-center gap-3 rounded-lg p-2 text-left transition-all ${
+                className={`group flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors duration-150 ${
                   isActive
-                    ? 'bg-white/[0.11] text-white'
-                    : 'text-zinc-300 hover:bg-white/[0.05]'
+                    ? 'bg-[var(--surface-hover)] text-[#ededed]'
+                    : 'text-[#a1a1a6] hover:bg-white/[0.04]'
                 }`}
               >
                 <StationArtwork
@@ -137,15 +137,15 @@ export function Sidebar({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`truncate text-sm font-semibold ${
-                        isActive ? 'text-[#1ed760]' : 'text-zinc-100 group-hover:text-white'
+                      className={`truncate text-sm font-medium ${
+                        isActive ? 'text-[#1ed760]' : 'text-[#ededed]'
                       }`}
                     >
                       {station.name}
                     </span>
                   </div>
-                  <p className="truncate text-xs text-zinc-400">
-                    {station.frequency} · {station.styles[0]}
+                  <p className="truncate text-[12px] text-[#85858b]">
+                    <span className="font-mono-meta">{station.frequency}</span> · {station.styles[0]}
                   </p>
                 </div>
                 {isFav && (
@@ -168,7 +168,7 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/75"
             onClick={onCloseMobile}
           />
           <div className="relative z-10 h-full">{content}</div>

@@ -8,12 +8,12 @@ interface StationArtworkProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<StationArtworkProps['size']>, string> = {
-  xs: 'w-11 h-11 rounded-md p-1.5',
+  xs: 'w-11 h-11 rounded-md p-2',
   sm: 'w-14 h-14 rounded-lg p-2',
-  mobileHero: 'w-20 h-20 rounded-xl p-2.5',
-  md: 'w-full aspect-square rounded-xl p-3.5 sm:p-5',
-  lg: 'w-44 h-44 sm:w-52 sm:h-52 rounded-2xl p-6',
-  xl: 'w-64 h-64 lg:w-[312px] lg:h-[312px] rounded-2xl p-8',
+  mobileHero: 'w-20 h-20 rounded-lg p-2',
+  md: 'w-full aspect-square rounded-lg p-4',
+  lg: 'w-44 h-44 sm:w-52 sm:h-52 rounded-xl p-6',
+  xl: 'w-64 h-64 lg:w-[312px] lg:h-[312px] rounded-xl p-8',
 };
 
 export function StationArtwork({
@@ -26,7 +26,7 @@ export function StationArtwork({
 
   return (
     <div
-      className={`relative flex items-center justify-center select-none overflow-hidden shadow-lg ring-1 ring-white/10 ${SIZE_CLASSES[size]} ${paddingOverride} ${className}`}
+      className={`relative flex items-center justify-center select-none overflow-hidden ring-1 ring-white/[0.08] ${SIZE_CLASSES[size]} ${paddingOverride} ${className}`}
       style={{ background: station.cardBg }}
     >
       <img

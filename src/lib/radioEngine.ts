@@ -20,13 +20,6 @@ export interface RadioSessionState {
   lastSeenAt: number;
 }
 
-export interface SessionInitResult {
-  state: RadioSessionState;
-  isFirstVisit: boolean;
-  /** Seconds elapsed since the user last closed/left the page */
-  awaySeconds: number;
-}
-
 function generateRandomOffsets(): Record<string, number> {
   const offsets: Record<string, number> = {};
   for (const station of STATIONS) {
@@ -55,7 +48,7 @@ export function createFreshSession(existingPrefs?: Partial<Pick<RadioSessionStat
   };
 }
 
-export function loadOrInitSession(): SessionInitResult {
+export function loadOrInitSession(): RadioSessionState {
   const now = Date.now();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -74,10 +67,6 @@ export function loadOrInitSession(): SessionInitResult {
             mergedOffsets[s.id] = Math.floor(Math.random() * Math.max(1, s.durationSeconds - 10));
           }
         }
-        const awaySeconds =
-          typeof parsed.lastSeenAt === 'number'
-            ? Math.max(0, Math.floor((now - parsed.lastSeenAt) / 1000))
-            : 0;
 
         const hydrated: RadioSessionState = {
           anchorTimestamp: parsed.anchorTimestamp,
@@ -89,11 +78,7 @@ export function loadOrInitSession(): SessionInitResult {
           lastSeenAt: now,
         };
         saveSession(hydrated);
-        return {
-          state: hydrated,
-          isFirstVisit: false,
-          awaySeconds,
-        };
+        return hydrated;
       }
     }
   } catch {
@@ -102,11 +87,7 @@ export function loadOrInitSession(): SessionInitResult {
 
   const fresh = createFreshSession();
   saveSession(fresh);
-  return {
-    state: fresh,
-    isFirstVisit: true,
-    awaySeconds: 0,
-  };
+  return fresh;
 }
 
 export function saveSession(state: RadioSessionState): void {
@@ -190,38 +171,4 @@ export function getCurrentTrack(
     index,
     total: tracks.length,
   };
-}
-
-export function formatBroadcastTime(totalSeconds: number): string {
-  const safe = Math.max(0, Math.floor(totalSeconds));
-  const hrs = Math.floor(safe / 3600);
-  const mins = Math.floor((safe % 3600) / 60);
-  const secs = safe % 60;
-  const mm = String(mins).padStart(2, '0');
-  const ss = String(secs).padStart(2, '0');
-  if (hrs > 0) {
-    return `${hrs}:${mm}:${ss}`;
-  }
-  return `${mm}:${ss}`;
-}
-
-export function formatDurationHuman(totalSeconds: number): string {
-  const hrs = Math.floor(totalSeconds / 3600);
-  const mins = Math.floor((totalSeconds % 3600) / 60);
-  if (hrs > 0) {
-    return `${hrs} h ${mins} min`;
-  }
-  return `${mins} min`;
-}
-
-export function formatElapsedAway(seconds: number): string {
-  if (seconds < 60) return `${seconds} s`;
-  const mins = Math.floor(seconds / 60);
-  if (mins < 60) return `${mins} min`;
-  const hrs = Math.floor(mins / 60);
-  const remMins = mins % 60;
-  if (hrs < 24) return remMins > 0 ? `${hrs} h ${remMins} min` : `${hrs} h`;
-  const days = Math.floor(hrs / 24);
-  const remHrs = hrs % 24;
-  return remHrs > 0 ? `${days} d ${remHrs} h` : `${days} d`;
 }

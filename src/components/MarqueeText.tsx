@@ -41,7 +41,7 @@ export function MarqueeText({
     const observer = new ResizeObserver(() => measure());
     observer.observe(container);
     return () => observer.disconnect();
-  }, [watchKey]);
+  }, []);
 
   const shouldAnimate = overflowPx > 2;
   const durationSeconds = shouldAnimate

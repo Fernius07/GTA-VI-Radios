@@ -65,15 +65,10 @@ export function PlayerBar({
   return (
     <footer className="z-30 shrink-0">
       {/* Mobile Mini-Player (< md) */}
-      <div
-        className="relative overflow-hidden border-t border-white/[0.08] px-3 py-2 md:hidden"
-        style={{
-          background: `linear-gradient(90deg, ${station.accentColor}1c 0%, var(--surface-base) 55%)`,
-        }}
-      >
-        <div className="flex items-center justify-between gap-2.5">
+      <div className="relative overflow-hidden border-t border-[var(--border-hairline)] bg-[var(--surface-base)] px-3 py-2 md:hidden">
+        <div className="flex items-center justify-between gap-3">
           {/* Left: Cover + Title + Artist/Station */}
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <StationArtwork
               station={station}
               size="xs"
@@ -83,14 +78,14 @@ export function PlayerBar({
             <div className="min-w-0 flex-1">
               <MarqueeText
                 watchKey={`${station.id}-${currentTrack?.track.title ?? ''}-m1`}
-                className="text-sm font-bold text-white leading-tight"
+                className="text-sm font-semibold text-[#ededed] leading-tight"
               >
                 {currentTrack ? currentTrack.track.title : station.name}
               </MarqueeText>
-              <div className="mt-0.5 flex items-center gap-1.5 min-w-0 text-[11px] text-zinc-300">
+              <div className="mt-0.5 flex items-center gap-1.5 min-w-0 text-[12px] text-[#a1a1a6]">
                 <span
                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-zinc-500'
+                    isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-[#85858b]'
                   }`}
                 />
                 <MarqueeText
@@ -109,7 +104,7 @@ export function PlayerBar({
           <div className="flex shrink-0 items-center gap-1">
             <button
               onClick={onPrev}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 active:bg-white/10 active:text-white touch-manipulation"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#a1a1a6] transition-colors duration-150 active:bg-white/10 active:text-[#ededed] touch-manipulation"
               aria-label={t.prevAria}
             >
               <SkipBack className="h-4 w-4 fill-current" />
@@ -117,7 +112,7 @@ export function PlayerBar({
 
             <button
               onClick={onNext}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 active:bg-white/10 active:text-white touch-manipulation"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#a1a1a6] transition-colors duration-150 active:bg-white/10 active:text-[#ededed] touch-manipulation"
               aria-label={t.nextAria}
             >
               <SkipForward className="h-4 w-4 fill-current" />
@@ -125,7 +120,7 @@ export function PlayerBar({
 
             <button
               onClick={onTogglePlay}
-              className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-full bg-white text-black shadow-md transition active:scale-95 touch-manipulation"
+              className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg bg-[#ededed] text-black transition-colors duration-150 hover:bg-white touch-manipulation"
               aria-label={isPlaying ? t.pauseAria : t.playAria}
             >
               {isBuffering ? (
@@ -150,7 +145,7 @@ export function PlayerBar({
       </div>
 
       {/* Full Desktop Player (>= md) */}
-      <div className="hidden md:block border-t border-white/[0.08] bg-[var(--surface-base)] px-5 py-2.5">
+      <div className="hidden md:block border-t border-[var(--border-hairline)] bg-[var(--surface-base)] px-4 py-3">
         <div className="mx-auto grid max-w-[1800px] grid-cols-[minmax(220px,1fr)_minmax(300px,1.5fr)_minmax(200px,1fr)] items-center gap-3">
           {/* Left: Active Station Identity */}
           <div className="flex items-center gap-3 min-w-0">
@@ -164,14 +159,14 @@ export function PlayerBar({
               <div className="flex items-center gap-2 min-w-0">
                 <MarqueeText
                   watchKey={`${station.id}-${currentTrack?.track.title ?? ''}-d1`}
-                  className="text-sm font-bold text-white"
+                  className="text-sm font-semibold text-[#ededed]"
                 >
                   {currentTrack ? currentTrack.track.title : station.name}
                 </MarqueeText>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-bold text-zinc-300">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2 py-0.5 text-[12px] font-medium text-[#a1a1a6]">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-zinc-500'
+                      isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-[#85858b]'
                     }`}
                   />
                   {t.liveBadge}
@@ -179,7 +174,7 @@ export function PlayerBar({
               </div>
               <MarqueeText
                 watchKey={`${station.id}-${currentTrack?.track.artist ?? ''}-${lang}-d2`}
-                className="text-xs text-zinc-400"
+                className="text-[12px] text-[#85858b]"
               >
                 {currentTrack
                   ? `${currentTrack.track.artist ? `${currentTrack.track.artist} · ` : ''}${station.name} · ${station.frequency}`
@@ -188,8 +183,8 @@ export function PlayerBar({
             </div>
             <button
               onClick={onToggleFavorite}
-              className={`rounded-full p-2 transition ${
-                isFavorite ? 'text-[#1ed760]' : 'text-zinc-400 hover:text-white'
+              className={`rounded-lg p-2 transition-colors duration-150 ${
+                isFavorite ? 'text-[#1ed760]' : 'text-[#85858b] hover:text-[#ededed]'
               }`}
               aria-label={isFavorite ? th.removeFavorite : th.addFavorite}
             >
@@ -202,7 +197,7 @@ export function PlayerBar({
             <div className="flex items-center gap-4">
               <button
                 onClick={onRandom}
-                className="text-zinc-400 transition hover:text-white"
+                className="text-[#85858b] transition-colors duration-150 hover:text-[#ededed]"
                 title={t.randomTitle}
                 aria-label={t.randomAria}
               >
@@ -211,7 +206,7 @@ export function PlayerBar({
 
               <button
                 onClick={onPrev}
-                className="text-zinc-300 transition hover:text-white"
+                className="text-[#a1a1a6] transition-colors duration-150 hover:text-[#ededed]"
                 title={t.prevTitle}
                 aria-label={t.prevAria}
               >
@@ -220,7 +215,7 @@ export function PlayerBar({
 
               <button
                 onClick={onTogglePlay}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-lg transition hover:scale-105 active:scale-95"
+                className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#ededed] text-black transition-colors duration-150 hover:bg-white"
                 title={t.playPauseTitle}
                 aria-label={isPlaying ? t.pauseAria : t.playAria}
               >
@@ -235,7 +230,7 @@ export function PlayerBar({
 
               <button
                 onClick={onNext}
-                className="text-zinc-300 transition hover:text-white"
+                className="text-[#a1a1a6] transition-colors duration-150 hover:text-[#ededed]"
                 title={t.nextTitle}
                 aria-label={t.nextAria}
               >
@@ -244,23 +239,23 @@ export function PlayerBar({
 
               <button
                 onClick={onToggleFmStatic}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium transition-colors duration-150 ${
                   fmStaticEnabled
-                    ? 'bg-[#1ed760]/15 text-[#1ed760]'
-                    : 'text-zinc-500 hover:text-zinc-300'
+                    ? 'bg-[#1ed760]/12 text-[#1ed760]'
+                    : 'text-[#85858b] hover:text-[#a1a1a6]'
                 }`}
                 title={t.fmStaticTitle}
               >
                 <Radio className="h-3.5 w-3.5" />
-                <span>FM</span>
+                <span className="font-mono-meta">FM</span>
               </button>
             </div>
 
-            <div className="flex w-full max-w-md items-center gap-2.5 text-[11px] font-medium text-zinc-400">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-300">
+            <div className="flex w-full max-w-md items-center gap-3 text-[12px] font-medium text-[#85858b]">
+              <span className="inline-flex items-center gap-1.5 text-[#a1a1a6]">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    isPlaying ? 'bg-[#1ed760] animate-pulse' : 'bg-zinc-500'
+                    isPlaying ? 'bg-[#1ed760]' : 'bg-[#85858b]'
                   }`}
                 />
                 {isPlaying ? t.live : t.paused}
@@ -272,7 +267,7 @@ export function PlayerBar({
                   }`}
                 />
               </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+              <span className="font-mono-meta text-[12px] text-[#a1a1a6]">
                 {station.frequency}
               </span>
             </div>
@@ -283,7 +278,7 @@ export function PlayerBar({
             <div className="flex items-center gap-2 w-36">
               <button
                 onClick={onToggleMute}
-                className="text-zinc-400 transition hover:text-white"
+                className="text-[#85858b] transition-colors duration-150 hover:text-[#ededed]"
                 title={t.muteTitle}
                 aria-label={isMuted ? t.unmuteAria : t.muteAria}
               >
